@@ -1,4 +1,4 @@
-# Campaign Results Dashboard: a customer success reporting sample
+<img width="1800" height="873" alt="image" src="https://github.com/user-attachments/assets/4db342d6-e19f-4c5a-a957-db5b3ac570b8" /># Campaign Results Dashboard: a customer success reporting sample
 
 An interactive dashboard that turns raw campaign data into a quarterly business review for an enterprise B2B client. It answers the three questions a client's marketing leaders ask most:
 
@@ -6,7 +6,7 @@ An interactive dashboard that turns raw campaign data into a quarterly business 
 2. **Which accounts are ready to buy?** Buying-intent stages and a prioritised follow-up list for the sales team.
 3. **Did last quarter's recommendations work?** A Q3 vs Q2 read-out with a clear verdict and next step for each recommendation.
 
-**[View the live dashboard](https://YOUR-USERNAME.github.io/campaign-dashboard-sample/)**
+**[View the live dashboard](https://juliabrnvsk-professional.github.io/campaign-dashboard-sample/)**
 
 > **All data is synthetic.** The client ("Northwind Resilience"), companies, leads, content assets and numbers are randomly generated. The page recreates the structure of a dashboard I built for a real client, without any real client data.
 
