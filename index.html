@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Syndication Campaign Dashboard (sample, synthetic data)</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#f4f5f8; --surface:#ffffff; --surface-2:#f2f3f6; --surface-3:#e6e8ee;
+  --ink:#191919; --ink-2:#3d4350; --ink-muted:#666b78;
+  --grid:#e3e5eb; --border:rgba(0,0,0,.09);
+  --accent:#257de0; --accent-soft:rgba(37,125,224,.10); --accent-strong:#1757ac;
+  --context:#a3a7b3;
+  --th-1:#257de0; --th-2:#f47230; --th-3:#00b894; --th-4:#f2a600;
+  --st-early:#84b9f3; --st-active:#2370cd; --st-late:#0e3d7e; --st-none:#d6d8df;
+  --good:#0aac23; --critical:#dc3c3d; --warning:#fbb315;
+  --head1:#0e3d7e; --head2:#257de0;
+}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])){
+  color-scheme:dark;
+  --page:#121212; --surface:#191919; --surface-2:#222326; --surface-3:#2c2e33;
+  --ink:#efefef; --ink-2:#cfd1d6; --ink-muted:#9c9c9c;
+  --grid:#2e3035; --border:rgba(255,255,255,.12);
+  --accent:#338ced; --accent-soft:rgba(51,140,237,.16); --accent-strong:#84b9f3;
+  --context:#5b5f69;
+  --th-1:#338ced; --th-2:#e76624; --th-3:#00a888; --th-4:#d28e05;
+  --st-early:#1757ac; --st-active:#338ced; --st-late:#9dc8f7; --st-none:#383a40;
+  --head1:#0e3d7e; --head2:#1b64be;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#121212; --surface:#191919; --surface-2:#222326; --surface-3:#2c2e33;
+  --ink:#efefef; --ink-2:#cfd1d6; --ink-muted:#9c9c9c;
+  --grid:#2e3035; --border:rgba(255,255,255,.12);
+  --accent:#338ced; --accent-soft:rgba(51,140,237,.16); --accent-strong:#84b9f3;
+  --context:#5b5f69;
+  --th-1:#338ced; --th-2:#e76624; --th-3:#00a888; --th-4:#d28e05;
+  --st-early:#1757ac; --st-active:#338ced; --st-late:#9dc8f7; --st-none:#383a40;
+  --head1:#0e3d7e; --head2:#1b64be;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.app{max-width:1320px;margin:0 auto;padding:0 24px 64px}
+@media (max-width:720px){.app{padding:0 14px 48px}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.topbar{margin:0 -24px 18px;padding:24px 28px;background:linear-gradient(120deg,var(--head1),var(--head2));color:#fff;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
+@media (max-width:720px){.topbar{margin:0 -14px 18px;padding:20px 16px}}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-bottom:6px}
+.topbar h1{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}
+.topbar .sub{font-size:13.5px;opacity:.88;max-width:720px}
+.topbar .meta{display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-size:12.5px}
+.badge{border:1px solid rgba(255,255,255,.6);border-radius:99px;padding:4px 11px;font-weight:700;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.theme-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+
+.notice{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--ink-2);margin-bottom:16px}
+
+section{margin-bottom:30px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.section-head h2{margin:0;font-size:15px}
+.section-sub{font-size:12.5px;color:var(--ink-muted)}
+.part-head{display:flex;gap:14px;align-items:center;margin:38px 0 18px;padding:14px 18px;border-radius:12px;background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--accent)}
+.part-num{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-strong);background:var(--accent-soft);border-radius:8px;padding:6px 9px;flex-shrink:0}
+.part-head h2{margin:0;font-size:18px}
+.part-sub{font-size:13px;color:var(--ink-muted)}
+
+/* filters */
+.filterbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 14px;margin-bottom:8px;position:relative}
+.fb-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted)}
+.dropdown{position:relative}
+.dd-btn{display:flex;gap:6px;align-items:center;background:var(--surface-2);border:1px solid var(--border);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.dd-btn .count{background:var(--accent);color:#fff;border-radius:99px;font-size:11.5px;padding:0 6px;font-weight:700}
+.dd-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 26px rgba(0,0,0,.18);min-width:220px;max-height:280px;overflow:auto;padding:6px;display:none}
+.dd-panel.open{display:block}
+.dd-item{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;font-size:12.5px;cursor:pointer;color:var(--ink-2)}
+.dd-item:hover{background:var(--surface-2)}
+.dd-item .n{margin-left:auto;color:var(--ink-muted);font-size:12px}
+.reset-btn{margin-left:auto;background:none;border:1px solid var(--border);color:var(--ink-2);border-radius:8px;padding:7px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:6px;margin-bottom:18px}
+.chip{display:flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent-strong);border-radius:99px;padding:3px 5px 3px 10px;font-size:12.5px;font-weight:600}
+.chip button{background:none;border:0;color:inherit;cursor:pointer;font-size:13px;padding:1px 5px;border-radius:99px}
+@media (max-width:720px){.dropdown{position:static}.dd-panel{left:8px;right:8px}.reset-btn{margin-left:0}}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:620px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 15px;min-height:100px;display:flex;flex-direction:column;justify-content:space-between}
+.kpi-label{font-size:12px;color:var(--ink-muted)}
+.kpi-value{font-size:27px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.kpi-value small{font-size:13px;color:var(--ink-2);font-weight:600}
+.kpi-foot{font-size:12px;color:var(--ink-muted)}
+.delta{font-size:12px;font-weight:700;margin-left:4px}
+.delta.up{color:var(--good)}.delta.down{color:var(--critical)}
+
+/* charts */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(500px,100%),1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px 17px 17px;min-width:0}
+.card.full{grid-column:1/-1}
+.card h3{margin:0 0 2px;font-size:13.5px}
+.q{font-size:12.5px;color:var(--ink-muted);margin-bottom:10px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink-2);margin-bottom:8px}
+.lg{display:flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex-shrink:0}
+.row{display:flex;align-items:center;gap:10px;padding:3px 4px;border-radius:6px}
+.row.click{cursor:pointer}
+.row.click:hover,.row.click:focus-visible{background:var(--surface-2)}
+.row.sel .lbl{font-weight:700;color:var(--ink)}
+.row.dim .seg{opacity:.35}
+.lbl{width:170px;flex-shrink:0;font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{flex:1;display:flex;gap:2px;height:20px;min-width:50px}
+.seg{height:100%}
+.seg:last-child{border-radius:0 4px 4px 0}
+.val{min-width:118px;font-size:12px;color:var(--ink-2);flex-shrink:0}
+.val b{color:var(--ink)}
+.empty{padding:26px 0;text-align:center;color:var(--ink-muted);font-size:12.5px}
+.callout{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--grid);font-size:12.5px;color:var(--ink-2)}
+.callout b{color:var(--ink)}
+.wide .lbl{width:300px}
+@media (max-width:720px){.lbl,.wide .lbl{width:105px}.val{min-width:0}}
+
+.tbl-wrap{overflow:auto;border:1px solid var(--border);border-radius:10px;max-height:460px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:820px}
+th{position:sticky;top:0;background:var(--surface-2);text-align:left;padding:8px 11px;font-weight:700;color:var(--ink-2);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:8px 11px;border-bottom:1px solid var(--border);color:var(--ink-2);white-space:nowrap}
+tbody tr:hover{background:var(--surface-2)}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700}
+
+.strat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:12px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.verdict{display:inline-flex;gap:5px;align-items:center;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:3px 9px;margin-bottom:8px;border:1px solid currentColor}
+.verdict.yes{color:var(--good)}.verdict.part{color:#b07800}.verdict.no{color:var(--critical)}
+:root[data-theme="dark"] .verdict.part{color:var(--warning)}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .verdict.part{color:var(--warning)}}
+.sc h4{margin:0 0 4px;font-size:14px}
+.sc p{margin:0;font-size:13px;color:var(--ink-2)}
+.sc .next{margin-top:8px;padding-top:8px;border-top:1px dashed var(--grid);font-size:12.5px;color:var(--ink-2)}
+
+.tip{position:fixed;pointer-events:none;z-index:50;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.2);padding:8px 10px;font-size:12px;line-height:1.5;display:none;max-width:280px}
+.tip b{font-weight:700}
+footer{font-size:12.5px;color:var(--ink-muted);border-top:1px solid var(--border);padding-top:14px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">Content syndication · NA, EMEA, APJ &amp; LATAM · 7 programs</div>
+      <h1>Q3 Global Content Syndication Results</h1>
+      <div class="sub">Campaign performance, buying intent and content strategy read-out for <b>Northwind Resilience</b>, a fictional data-protection software client.</div>
+    </div>
+    <div class="meta">
+      <span class="badge">Sample · synthetic data</span>
+      <button class="theme-btn" id="themeBtn" type="button">Toggle dark mode</button>
+    </div>
+  </header>
+
+  <div class="notice"><b>Portfolio sample.</b> Every company, lead, asset and number on this page is randomly generated. It recreates the structure of a client reporting dashboard I built, without any real client data.</div>
+
+  <div class="filterbar" id="filterbar"><span class="fb-label">Filters</span></div>
+  <div class="chips" id="chips"></div>
+
+  <div class="part-head"><span class="part-num">Part 1</span><div><h2>Campaign results</h2><div class="part-sub">Who we reached, and how senior they were</div></div></div>
+
+  <section>
+    <div class="section-head"><h2>Campaign overview</h2><span class="section-sub" id="kpiNote"></span></div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Delivery and audience</h2><span class="section-sub">Click a bar to filter. All charts update together.</span></div>
+    <div class="grid">
+      <div class="card full"><h3>Leads by program</h3><div class="q">Where did Q3 volume come from, and how senior is each program's audience?</div>
+        <div class="legend"><span class="lg"><span class="sw" style="background:var(--accent)"></span>Director level or above</span><span class="lg"><span class="sw" style="background:var(--context)"></span>Senior manager and below</span></div>
+        <div id="c-prog"></div><div class="callout" id="cb-prog"></div></div>
+      <div class="card"><h3>Job level</h3><div class="q">Did we reach the people who approve budget?</div><div id="c-level"></div></div>
+      <div class="card"><h3>Single vs double touch</h3><div class="q">Do leads who engaged twice skew more senior?</div>
+        <div class="legend"><span class="lg"><span class="sw" style="background:var(--accent)"></span>Director level or above</span><span class="lg"><span class="sw" style="background:var(--context)"></span>Senior manager and below</span></div>
+        <div id="c-touch"></div><div class="callout" id="cb-touch"></div></div>
+      <div class="card"><h3>Company size</h3><div class="q">Employees at the lead's company.</div><div id="c-size"></div></div>
+      <div class="card"><h3>Region</h3><div class="q">Lead volume by region.</div><div id="c-region"></div></div>
+      <div class="card full"><h3>Leads and seniority by industry</h3>
+        <div class="legend"><span class="lg"><span class="sw" style="background:var(--accent)"></span>Director level or above</span><span class="lg"><span class="sw" style="background:var(--context)"></span>Senior manager and below</span></div>
+        <div id="c-ind"></div></div>
+      <div class="card full"><h3>Top 12 engaging accounts</h3>
+        <div class="legend"><span class="lg"><span class="sw" style="background:var(--accent)"></span>Director level or above</span><span class="lg"><span class="sw" style="background:var(--context)"></span>Senior manager and below</span></div>
+        <div id="c-acct"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Content engagement</h2><span class="section-sub">Email click-through rate (clicks ÷ emails delivered)</span></div>
+    <div class="grid">
+      <div class="card full"><h3>First-touch assets by click-through rate</h3><div class="q">Colour shows the content theme each asset belongs to.</div>
+        <div class="legend" id="lg-theme"></div><div id="c-asset" class="wide"></div><div class="callout" id="cb-asset"></div></div>
+    </div>
+  </section>
+
+  <div class="part-head"><span class="part-num">Part 2</span><div><h2>Account buying intent</h2><div class="part-sub">How close each account is to buying</div></div></div>
+
+  <section>
+    <div class="kpis" id="intKpis"></div>
+  </section>
+  <section>
+    <div class="grid">
+      <div class="card full"><h3>Intent stage by program</h3><div class="q">Intent score 1–29 = early research · 30–89 = actively buying · 90+ = late stage (likely shortlisting).</div>
+        <div class="legend" id="lg-stage"></div><div id="c-ist"></div><div class="callout" id="cb-ist"></div></div>
+      <div class="card"><h3>Director+ share by intent stage</h3><div class="q">Are senior buyers concentrated in the hottest accounts?</div><div id="c-isen"></div></div>
+      <div class="card"><h3>Intent stage by region</h3><div id="c-ireg"></div></div>
+      <div class="card full"><h3>Priority accounts to follow up</h3><div class="q">Actively buying accounts first, then late stage, sorted by intent score and number of Director+ leads.</div>
+        <div class="tbl-wrap"><table><thead><tr><th>Account</th><th>Region</th><th>Program</th><th>Leads</th><th>Director+</th><th>Stage</th><th>Score</th><th>Industry</th></tr></thead><tbody id="ihot"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <div class="part-head"><span class="part-num">Part 3</span><div><h2>Q3 vs Q2 content strategy read-out</h2><div class="part-sub">Did last quarter's recommendations work?</div></div></div>
+
+  <section>
+    <div class="strat" id="strat"></div>
+  </section>
+  <section>
+    <div class="card full"><h3>Content theme scorecard</h3><div class="q">Q2 figures are fixed; Q3 figures follow the filters.</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Theme</th><th>Share of leads Q2 → Q3</th><th>Click-through Q2 → Q3</th><th>Q3 Director+ share</th><th>Q3 assets</th></tr></thead><tbody id="scBody"></tbody></table></div></div>
+  </section>
+
+  <footer>All data on this page is synthetic and generated in the browser from a fixed random seed. Built as a portfolio example of customer success reporting: campaign delivery, audience quality, buying intent and a data-backed strategy review.</footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+/* ---------- seeded random so the sample is identical on every load ---------- */
+let seed = 20260930;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+const pick = a => a[Math.floor(rnd() * a.length)];
+const wpick = (items, weights) => { const t = weights.reduce((a, b) => a + b, 0); let r = rnd() * t; for (let i = 0; i < items.length; i++) { r -= weights[i]; if (r <= 0) return items[i]; } return items[items.length - 1]; };
+
+/* ---------- reference lists (all fictional) ---------- */
+const REGIONS = ['NA', 'EMEA', 'APJ', 'LATAM'];
+const PROGRAMS = [
+  { name: 'Cloud Backup Essentials', region: 'NA', n: 520 },
+  { name: 'Ransomware Recovery Readiness', region: 'EMEA', n: 380 },
+  { name: 'Microsoft 365 Protection', region: 'NA', n: 300 },
+  { name: 'Hybrid Cloud Resilience', region: 'APJ', n: 260 },
+  { name: 'Kubernetes Data Protection', region: 'EMEA', n: 190 },
+  { name: 'Identity Backup', region: 'LATAM', n: 150 },
+  { name: 'Data Resilience for AI', region: 'APJ', n: 120 }
+];
+const LEVELS = ['C-Level', 'VP', 'Director', 'Manager', 'Admin', 'Individual Contributor'];
+const SENIOR = new Set(['C-Level', 'VP', 'Director']);
+const SIZES = ['1,500–2,500', '2,501–5,000', '5,001+'];
+const INDUSTRIES = ['Healthcare', 'Finance', 'Manufacturing', 'Education', 'Government', 'Retail', 'Software & Technology', 'Insurance', 'Construction', 'Energy & Utilities'];
+const PRE = ['Harborview', 'Ashcombe', 'Brightwater', 'Kestrel', 'Lindmoor', 'Quillfield', 'Ravensby', 'Stonebrook', 'Tamberline', 'Vantor', 'Wexley', 'Corvane', 'Delmont', 'Elmsgate', 'Fernhollow', 'Glenwick', 'Hollis Bay', 'Ironvale', 'Juniper Ridge', 'Marlowe'];
+const SUF = { 'Healthcare': 'Health', 'Finance': 'Financial', 'Manufacturing': 'Industries', 'Education': 'University', 'Government': 'County Council', 'Retail': 'Retail Group', 'Software & Technology': 'Systems', 'Insurance': 'Mutual', 'Construction': 'Builders', 'Energy & Utilities': 'Energy' };
+const THEMES = ['Technical', 'Cost Avoidance', 'Cost Savings', 'Upside Enablement'];
+const THEME_VAR = { 'Technical': 'var(--th-1)', 'Cost Avoidance': 'var(--th-2)', 'Cost Savings': 'var(--th-3)', 'Upside Enablement': 'var(--th-4)' };
+const ASSETS = [
+  ['Backup Architecture Checklist for Hybrid Cloud', 'Technical', .021],
+  ['Immutable Storage Explained', 'Technical', .018],
+  ['Recovery Time Benchmarks: 2026 Report', 'Technical', .024],
+  ['The Real Cost of a Ransomware Outage', 'Cost Avoidance', .034],
+  ['Five Recovery Mistakes That Extend Downtime', 'Cost Avoidance', .029],
+  ['Compliance Fines and How Backup Prevents Them', 'Cost Avoidance', .022],
+  ['Cutting Storage Spend with Tiered Backup', 'Cost Savings', .027],
+  ['Consolidating Backup Tools: A TCO Guide', 'Cost Savings', .031],
+  ['Turning Backup Data into AI-Ready Insight', 'Upside Enablement', .026],
+  ['Resilience as a Growth Enabler: CIO Guide', 'Upside Enablement', .019]
+];
+const COUNTRY = { NA: ['United States', 'Canada'], EMEA: ['United Kingdom', 'Germany', 'France', 'Netherlands'], APJ: ['Australia', 'Japan', 'Singapore', 'India'], LATAM: ['Brazil', 'Mexico', 'Chile'] };
+
+/* ---------- accounts ---------- */
+const accounts = [];
+const used = new Set();
+for (let i = 0; i < 260; i++) {
+  const ind = pick(INDUSTRIES);
+  const name = pick(PRE) + ' ' + SUF[ind];
+  if (used.has(name)) continue;
+  used.add(name);
+  const stage = wpick(['Early', 'Active', 'Late', 'No intent'], [26, 30, 18, 26]);
+  const score = stage === 'Early' ? 5 + Math.floor(rnd() * 25) : stage === 'Active' ? 30 + Math.floor(rnd() * 60) : stage === 'Late' ? 90 + Math.floor(rnd() * 11) : null;
+  accounts.push({ name, ind, size: wpick(SIZES, [3, 3, 4]), stage, score, w: 0.3 + rnd() * rnd() * 6 });
+}
+
+/* ---------- leads ---------- */
+const leads = [];
+PROGRAMS.forEach(p => {
+  const regionAccts = accounts.filter((_, i) => i % 4 === REGIONS.indexOf(p.region) || rnd() < .15);
+  for (let i = 0; i < p.n; i++) {
+    const a = wpick(regionAccts, regionAccts.map(x => x.w));
+    const lvl = wpick(LEVELS, [3, 6, 19, 24, 18, 30]);
+    const touch = rnd() < (SENIOR.has(lvl) ? .38 : .27) ? 'Double' : 'Single';
+    const asset = wpick(ASSETS, [10, 7, 9, 11, 9, 6, 9, 10, 8, 5]);
+    leads.push({ prog: p.name, region: p.region, country: pick(COUNTRY[p.region]), acct: a.name, ind: a.ind, size: a.size, lvl, touch, asset: asset[0], theme: asset[1], stage: a.stage, score: a.score });
+  }
+});
+
+/* email send stats per asset (fixed per asset) */
+const SENDS = {};
+ASSETS.forEach(([n, , ctr]) => { const sent = 6000 + Math.floor(rnd() * 9000); SENDS[n] = { sent, clicks: Math.round(sent * ctr * (0.9 + rnd() * .2)), opens: Math.round(sent * (0.17 + rnd() * .1)) }; });
+
+const Q2 = { 'Technical': { share: .46, ctr: .019 }, 'Cost Avoidance': { share: .24, ctr: .026 }, 'Cost Savings': { share: .20, ctr: .024 }, 'Upside Enablement': { share: .10, ctr: .020 } };
+const Q2_TOTAL = 1640, Q2_SENIOR = .24;
+
+/* ---------- state & filters ---------- */
+const FILTERS = [
+  { key: 'region', label: 'Region', values: REGIONS },
+  { key: 'prog', label: 'Program', values: PROGRAMS.map(p => p.name) },
+  { key: 'lvl', label: 'Job level', values: LEVELS },
+  { key: 'ind', label: 'Industry', values: INDUSTRIES },
+  { key: 'size', label: 'Company size', values: SIZES },
+  { key: 'touch', label: 'Touch', values: ['Single', 'Double'] }
+];
+const state = {}; FILTERS.forEach(f => state[f.key] = new Set());
+const pass = (l, skip) => FILTERS.every(f => f.key === skip || !state[f.key].size || state[f.key].has(l[f.key]));
+const view = skip => leads.filter(l => pass(l, skip));
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-GB');
+const pct = (a, b, d = 0) => b ? (100 * a / b).toFixed(d) + '%' : '–';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function buildFilterBar() {
+  const bar = $('filterbar');
+  FILTERS.forEach(f => {
+    const dd = document.createElement('div'); dd.className = 'dropdown';
+    dd.innerHTML = `<button class="dd-btn" type="button" aria-expanded="false">${f.label} <span class="count" hidden></span> ▾</button><div class="dd-panel" role="listbox"></div>`;
+    const btn = dd.querySelector('button'), panel = dd.querySelector('.dd-panel');
+    btn.onclick = e => { e.stopPropagation(); document.querySelectorAll('.dd-panel.open').forEach(p => p !== panel && p.classList.remove('open')); panel.classList.toggle('open'); btn.setAttribute('aria-expanded', panel.classList.contains('open')); renderPanel(f, panel); };
+    panel.onclick = e => e.stopPropagation();
+    f.btn = btn; f.panel = panel;
+    bar.appendChild(dd);
+  });
+  const r = document.createElement('button'); r.className = 'reset-btn'; r.type = 'button'; r.textContent = 'Reset filters';
+  r.onclick = () => { FILTERS.forEach(f => state[f.key].clear()); render(); };
+  bar.appendChild(r);
+  document.addEventListener('click', () => document.querySelectorAll('.dd-panel.open').forEach(p => p.classList.remove('open')));
+}
+function renderPanel(f, panel) {
+  const v = view(f.key);
+  panel.innerHTML = f.values.map(val => {
+    const n = v.filter(l => l[f.key] === val).length;
+    return `<label class="dd-item"><input type="checkbox" ${state[f.key].has(val) ? 'checked' : ''} data-v="${esc(val)}"> <span>${esc(val)}</span><span class="n">${fmt(n)}</span></label>`;
+  }).join('');
+  panel.querySelectorAll('input').forEach(inp => inp.onchange = () => { inp.checked ? state[f.key].add(inp.dataset.v) : state[f.key].delete(inp.dataset.v); render(); renderPanel(f, panel); });
+}
+function toggle(key, val) { state[key].has(val) ? state[key].delete(val) : state[key].add(val); render(); }
+
+/* ---------- tooltip ---------- */
+const tip = $('tip');
+function bindTip(el, html) {
+  el.addEventListener('mousemove', e => { tip.innerHTML = html; tip.style.display = 'block'; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; });
+  el.addEventListener('mouseleave', () => tip.style.display = 'none');
+}
+
+/* ---------- bar chart helper ----------
+   rows: [{label, segs:[{v,color,name}], text, key, val, tip}] */
+function bars(id, rows, { key, max } = {}) {
+  const el = $(id); el.innerHTML = '';
+  if (!rows.length) { el.innerHTML = '<div class="empty">No leads match the current filters.</div>'; return; }
+  const m = max || Math.max(...rows.map(r => r.segs.reduce((a, s) => a + s.v, 0))) || 1;
+  const anySel = key && state[key].size;
+  rows.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'row' + (key ? ' click' : '') + (key && state[key].has(r.val) ? ' sel' : '') + (anySel && !state[key].has(r.val) ? ' dim' : '');
+    if (key) { row.tabIndex = 0; row.setAttribute('role', 'button'); row.onclick = () => toggle(key, r.val); row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(key, r.val); } }; }
+    const segs = r.segs.filter(s => s.v > 0).map(s => `<div class="seg" style="width:${100 * s.v / m}%;background:${s.color}"></div>`).join('');
+    row.innerHTML = `<div class="lbl" title="${esc(r.label)}">${esc(r.label)}</div><div class="track">${segs}</div><div class="val">${r.text}</div>`;
+    bindTip(row, r.tip || `<b>${esc(r.label)}</b><br>${r.text}`);
+    el.appendChild(row);
+  });
+}
+const group = (arr, k) => arr.reduce((m, l) => { (m[l[k]] = m[l[k]] || []).push(l); return m; }, {});
+const senior = arr => arr.filter(l => SENIOR.has(l.lvl)).length;
+function seniorityRows(arr, k, order) {
+  const g = group(arr, k);
+  const keys = order ? order.filter(x => g[x]) : Object.keys(g).sort((a, b) => g[b].length - g[a].length);
+  return keys.map(x => { const t = g[x].length, s = senior(g[x]); return { label: x, val: x, segs: [{ v: s, color: 'var(--accent)' }, { v: t - s, color: 'var(--context)' }], text: `<b>${fmt(t)}</b> · ${pct(s, t)} Director+`, tip: `<b>${esc(x)}</b><br>${fmt(t)} leads<br>Director+: ${fmt(s)} (${pct(s, t)})<br>Senior manager and below: ${fmt(t - s)}` }; });
+}
+
+/* ---------- render ---------- */
+function render() {
+  const v = view();
+  FILTERS.forEach(f => { const c = f.btn.querySelector('.count'); c.hidden = !state[f.key].size; c.textContent = state[f.key].size; });
+  $('chips').innerHTML = '';
+  FILTERS.forEach(f => state[f.key].forEach(val => { const c = document.createElement('span'); c.className = 'chip'; c.innerHTML = `${f.label}: ${esc(val)} <button type="button" aria-label="Remove filter">×</button>`; c.querySelector('button').onclick = () => toggle(f.key, val); $('chips').appendChild(c); }));
+
+  const tot = v.length, sen = senior(v), dbl = v.filter(l => l.touch === 'Double').length;
+  const accts = new Set(v.map(l => l.acct)).size;
+  const filtered = FILTERS.some(f => state[f.key].size);
+  $('kpiNote').textContent = filtered ? `Filtered view · ${fmt(tot)} of ${fmt(leads.length)} leads` : `All ${fmt(tot)} leads · Q3 2026 (fictional)`;
+  const sentAll = ASSETS.reduce((a, [n]) => a + SENDS[n].sent, 0), clkAll = ASSETS.reduce((a, [n]) => a + SENDS[n].clicks, 0);
+  const kd = (cur, prev, unit = 'pt') => { const d = cur - prev; return `<span class="delta ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(unit === 'pt' ? 1 : 0)}${unit === 'pt' ? ' pts' : '%'} vs Q2</span>`; };
+  $('kpis').innerHTML = [
+    ['Leads delivered', fmt(tot), filtered ? 'in current view' : `${kd(100 * tot / Q2_TOTAL - 100, 0, '%')}`],
+    ['Director level or above', pct(sen, tot, 1), filtered ? `${fmt(sen)} leads` : kd(100 * sen / tot, 100 * Q2_SENIOR)],
+    ['Double-touch leads', pct(dbl, tot, 1), `${fmt(dbl)} engaged twice`],
+    ['Unique accounts', fmt(accts), `${(tot / (accts || 1)).toFixed(1)} leads per account`],
+    ['Email click-through', pct(clkAll, sentAll, 2), `${fmt(sentAll)} emails delivered`],
+    ['Programs live', new Set(v.map(l => l.prog)).size + ' <small>of 7</small>', '4 regions']
+  ].map(([l, val, f]) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-value">${val}</div><div class="kpi-foot">${f}</div></div>`).join('');
+
+  bars('c-prog', seniorityRows(view('prog'), 'prog'), { key: 'prog' });
+  const pg = group(v, 'prog'), pk = Object.keys(pg);
+  if (pk.length) {
+    const best = pk.reduce((a, b) => senior(pg[b]) / pg[b].length > senior(pg[a]) / pg[a].length ? b : a);
+    const big = pk.reduce((a, b) => pg[b].length > pg[a].length ? b : a);
+    $('cb-prog').innerHTML = `<span>Largest program: <b>${esc(big)}</b> (${pct(pg[big].length, tot)} of leads)</span><span>Most senior audience: <b>${esc(best)}</b> (${pct(senior(pg[best]), pg[best].length)} Director+)</span>`;
+  } else $('cb-prog').innerHTML = '';
+
+  const lv = view('lvl'), lg = group(lv, 'lvl');
+  bars('c-level', LEVELS.filter(x => lg[x]).map(x => ({ label: x, val: x, segs: [{ v: lg[x].length, color: SENIOR.has(x) ? 'var(--accent)' : 'var(--context)' }], text: `<b>${fmt(lg[x].length)}</b> · ${pct(lg[x].length, lv.length)}` })), { key: 'lvl' });
+
+  bars('c-touch', seniorityRows(view('touch'), 'touch', ['Single', 'Double']), { key: 'touch' });
+  const tg = group(v, 'touch');
+  $('cb-touch').innerHTML = tg.Double && tg.Single ? `<span>Double-touch leads are <b>${pct(senior(tg.Double), tg.Double.length)}</b> Director+, against <b>${pct(senior(tg.Single), tg.Single.length)}</b> for single-touch.</span>` : '';
+
+  const sv = view('size'), sg = group(sv, 'size');
+  bars('c-size', SIZES.filter(x => sg[x]).map(x => ({ label: x + ' employees', val: x, segs: [{ v: sg[x].length, color: 'var(--accent)' }], text: `<b>${fmt(sg[x].length)}</b> · ${pct(sg[x].length, sv.length)}` })), { key: 'size' });
+
+  const rv = view('region'), rg = group(rv, 'region');
+  bars('c-region', REGIONS.filter(x => rg[x]).map(x => ({ label: x, val: x, segs: [{ v: rg[x].length, color: 'var(--accent)' }], text: `<b>${fmt(rg[x].length)}</b> · ${pct(rg[x].length, rv.length)}` })), { key: 'region' });
+
+  bars('c-ind', seniorityRows(view('ind'), 'ind'), { key: 'ind' });
+  bars('c-acct', seniorityRows(v, 'acct').slice(0, 12));
+
+  /* assets */
+  const themesPresent = new Set(v.map(l => l.theme));
+  $('lg-theme').innerHTML = THEMES.map(t => `<span class="lg"><span class="sw" style="background:${THEME_VAR[t]}"></span>${t}</span>`).join('');
+  const av = new Set(v.map(l => l.asset));
+  const arows = ASSETS.filter(([n]) => av.has(n)).map(([n, t]) => { const s = SENDS[n]; return { label: n, segs: [{ v: s.clicks / s.sent, color: THEME_VAR[t] }], ctr: s.clicks / s.sent, text: `<b>${pct(s.clicks, s.sent, 2)}</b> · ${t}`, tip: `<b>${esc(n)}</b><br>Theme: ${t}<br>Delivered: ${fmt(s.sent)}<br>Opens: ${fmt(s.opens)} (${pct(s.opens, s.sent, 1)})<br>Clicks: ${fmt(s.clicks)} (${pct(s.clicks, s.sent, 2)})` }; }).sort((a, b) => b.ctr - a.ctr);
+  bars('c-asset', arows);
+  $('cb-asset').innerHTML = arows.length ? `<span>Top asset: <b>${esc(arows[0].label)}</b> at ${arows[0].text.replace(/<\/?b>/g, '')}</span>` : '';
+
+  renderIntent(v); renderStrategy(v);
+}
+
+const STAGES = ['Active', 'Late', 'Early', 'No intent'];
+const STAGE_LBL = { Active: 'Actively buying (30–89)', Late: 'Late stage (90+)', Early: 'Early research (1–29)', 'No intent': 'No intent signal' };
+const STAGE_VAR = { Active: 'var(--st-active)', Late: 'var(--st-late)', Early: 'var(--st-early)', 'No intent': 'var(--st-none)' };
+function stageRows(arr, k, order) {
+  const g = group(arr, k);
+  const keys = order ? order.filter(x => g[x]) : Object.keys(g).sort((a, b) => g[b].length - g[a].length);
+  return keys.map(x => { const t = g[x].length, c = s => g[x].filter(l => l.stage === s).length; const hot = c('Active') + c('Late');
+    return { label: x, val: x, segs: STAGES.map(s => ({ v: c(s), color: STAGE_VAR[s] })), text: `<b>${pct(hot, t)}</b> buying or late`, tip: `<b>${esc(x)}</b><br>` + STAGES.map(s => `${STAGE_LBL[s]}: ${fmt(c(s))} (${pct(c(s), t)})`).join('<br>') }; });
+}
+function renderIntent(v) {
+  const t = v.length, c = s => v.filter(l => l.stage === s).length;
+  const withIntent = t - c('No intent');
+  $('intKpis').innerHTML = [
+    ['Leads with an intent signal', pct(withIntent, t), `${fmt(withIntent)} leads`],
+    ['Actively buying', pct(c('Active'), t), `${fmt(c('Active'))} leads`],
+    ['Late stage', pct(c('Late'), t), `${fmt(c('Late'))} leads`],
+    ['Early research', pct(c('Early'), t), `${fmt(c('Early'))} leads`],
+    ['Accounts actively buying', fmt(new Set(v.filter(l => l.stage === 'Active').map(l => l.acct)).size), 'priority for sales follow-up'],
+    ['Director+ in buying accounts', pct(senior(v.filter(l => l.stage === 'Active')), c('Active')), 'of actively buying leads']
+  ].map(([l, val, f]) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-value">${val}</div><div class="kpi-foot">${f}</div></div>`).join('');
+  $('lg-stage').innerHTML = STAGES.map(s => `<span class="lg"><span class="sw" style="background:${STAGE_VAR[s]}"></span>${STAGE_LBL[s]}</span>`).join('');
+  const rows = stageRows(view('prog'), 'prog');
+  bars('c-ist', rows, { key: 'prog' });
+  const pg = group(v, 'prog'), pk = Object.keys(pg);
+  if (pk.length) { const hotRate = p => pg[p].filter(l => l.stage === 'Active' || l.stage === 'Late').length / pg[p].length; const b = pk.reduce((a, x) => hotRate(x) > hotRate(a) ? x : a); $('cb-ist').innerHTML = `<span>Hottest program: <b>${esc(b)}</b>, with ${(100 * hotRate(b)).toFixed(0)}% of leads in accounts that are buying or late stage.</span>`; } else $('cb-ist').innerHTML = '';
+  const sg = group(v, 'stage');
+  bars('c-isen', STAGES.filter(s => sg[s]).map(s => { const n = sg[s].length, d = senior(sg[s]); return { label: STAGE_LBL[s], segs: [{ v: d / n, color: STAGE_VAR[s] }], text: `<b>${pct(d, n)}</b> of ${fmt(n)} leads` }; }), { max: 1 });
+  bars('c-ireg', stageRows(view('region'), 'region', REGIONS), { key: 'region' });
+
+  const ag = group(v.filter(l => l.stage === 'Active' || l.stage === 'Late'), 'acct');
+  const list = Object.entries(ag).map(([a, ls]) => ({ a, ls, d: senior(ls), stage: ls[0].stage, score: ls[0].score })).sort((x, y) => (x.stage === y.stage ? 0 : x.stage === 'Active' ? -1 : 1) || y.score - x.score || y.d - x.d).slice(0, 25);
+  const mode = arr => { const g = group(arr, 'prog'); return Object.keys(g).sort((a, b) => g[b].length - g[a].length)[0]; };
+  $('ihot').innerHTML = list.length ? list.map(r => `<tr><td><b>${esc(r.a)}</b></td><td>${r.ls[0].region}</td><td>${esc(mode(r.ls))}</td><td>${r.ls.length}</td><td>${r.d}</td><td><span class="pill" style="background:${STAGE_VAR[r.stage]};color:${r.stage === 'Active' ? '#fff' : 'var(--surface)'}">${r.stage === 'Active' ? 'Actively buying' : 'Late stage'}</span></td><td>${r.score}</td><td>${esc(r.ls[0].ind)}</td></tr>`).join('') : '<tr><td colspan="8">No buying-stage accounts in the current view.</td></tr>';
+}
+
+function renderStrategy(v) {
+  const t = v.length || 1, tg = group(v, 'theme');
+  const share = th => (tg[th] || []).length / t;
+  const ctr = th => { const as = ASSETS.filter(a => a[1] === th); const s = as.reduce((a, [n]) => a + SENDS[n].sent, 0), c = as.reduce((a, [n]) => a + SENDS[n].clicks, 0); return c / s; };
+  const outcome = share('Cost Avoidance') + share('Cost Savings') + share('Upside Enablement');
+  const q2Outcome = 1 - Q2.Technical.share;
+  const dbl = v.filter(l => l.touch === 'Double'), sng = v.filter(l => l.touch === 'Single');
+  const cards = [
+    { h: 'Shift the mix towards business-outcome content', rec: 'Q2 recommendation: move at least 10 points of volume from technical to outcome-led assets.',
+      verdict: outcome - q2Outcome >= .10 ? 'yes' : outcome > q2Outcome ? 'part' : 'no',
+      p: `Outcome-led themes now drive <b>${(100 * outcome).toFixed(0)}%</b> of leads, up from <b>${(100 * q2Outcome).toFixed(0)}%</b> in Q2.`, next: 'Keep technical assets for practitioners, and lead senior audiences with cost and risk messaging.' },
+    { h: 'Lead with the cost of downtime', rec: 'Q2 recommendation: make cost-avoidance the headline theme for EMEA and NA.',
+      verdict: ctr('Cost Avoidance') > Q2['Cost Avoidance'].ctr ? 'yes' : 'no',
+      p: `Cost-avoidance assets reached <b>${(100 * ctr('Cost Avoidance')).toFixed(2)}%</b> click-through, against <b>${(100 * Q2['Cost Avoidance'].ctr).toFixed(2)}%</b> in Q2.`, next: 'Refresh "The Real Cost of a Ransomware Outage" with new benchmark data for Q4.' },
+    { h: 'Use a second touch to raise seniority', rec: 'Q2 recommendation: add double-touch nurture to the two largest programs.',
+      verdict: dbl.length && sng.length && senior(dbl) / dbl.length > senior(sng) / sng.length ? 'yes' : 'part',
+      p: dbl.length && sng.length ? `Double-touch leads are <b>${pct(senior(dbl), dbl.length)}</b> Director+, against <b>${pct(senior(sng), sng.length)}</b> for single-touch.` : 'Not enough leads in this view to compare.', next: 'Extend double-touch to APJ programs, where seniority is lowest.' },
+    { h: 'Grow upside-enablement content', rec: 'Q2 recommendation: test growth-focused assets with C-level audiences.',
+      verdict: share('Upside Enablement') > Q2['Upside Enablement'].share ? 'part' : 'no',
+      p: `Upside assets moved from <b>${(100 * Q2['Upside Enablement'].share).toFixed(0)}%</b> to <b>${(100 * share('Upside Enablement')).toFixed(0)}%</b> of leads, but click-through is still below the cost themes.`, next: 'Pair the AI-readiness asset with a short executive summary to lift engagement.' }
+  ];
+  const vlabel = { yes: '✓ Delivered', part: '◐ Partly delivered', no: '✕ Not yet' };
+  $('strat').innerHTML = cards.map(c => `<div class="sc"><span class="verdict ${c.verdict}">${vlabel[c.verdict]}</span><h4>${c.h}</h4><p style="color:var(--ink-muted);font-style:italic;margin-bottom:6px">${c.rec}</p><p>${c.p}</p><div class="next"><b>Next step:</b> ${c.next}</div></div>`).join('');
+  $('scBody').innerHTML = THEMES.map(th => { const arr = tg[th] || []; const n = ASSETS.filter(a => a[1] === th && v.some(l => l.asset === a[0])).length;
+    const arrow = (a, b) => `<span class="delta ${b >= a ? 'up' : 'down'}">${b >= a ? '▲' : '▼'}</span>`;
+    return `<tr><td><span class="sw" style="background:${THEME_VAR[th]};margin-right:8px"></span><b>${th}</b></td><td>${(100 * Q2[th].share).toFixed(0)}% → <b>${(100 * share(th)).toFixed(0)}%</b> ${arrow(Q2[th].share, share(th))}</td><td>${(100 * Q2[th].ctr).toFixed(2)}% → <b>${(100 * ctr(th)).toFixed(2)}%</b> ${arrow(Q2[th].ctr, ctr(th))}</td><td>${arr.length ? pct(senior(arr), arr.length) : '–'}</td><td>${n}</td></tr>`; }).join('');
+}
+
+/* ---------- theme toggle ---------- */
+$('themeBtn').onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+};
+
+buildFilterBar();
+render();
+</script>
+</body>
+</html>
